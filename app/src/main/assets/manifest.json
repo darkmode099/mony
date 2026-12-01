@@ -1,0 +1,8 @@
+{
+  "name": "فلوسي — مصاريفي",
+  "short_name": "فلوسي",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#081322",
+  "theme_color": "#081322"
+}

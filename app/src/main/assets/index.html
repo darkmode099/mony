@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <link rel="manifest" href="manifest.json">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فلوسي — مصاريفي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #081322;
+      --bg-gradient: radial-gradient(circle at top right, #122B4A 0%, #081322 55%, #050C16 100%);
+      --surface-1: rgba(17, 37, 63, 0.82);
+      --surface-2: rgba(24, 51, 86, 0.9);
+      --border-soft: rgba(147, 197, 253, 0.18);
+      --text-primary: #F0F9FF;
+      --text-muted: #7DD3FC;
+      --text-dim: #8BA3BD;
+      --accent: #38BDF8;
+      --paid-bg: rgba(16, 185, 129, 0.16);
+      --paid-text: #34D399;
+      --due-bg: rgba(251, 146, 60, 0.16);
+      --due-text: #FBBF24;
+      --claim-bg: rgba(96, 165, 250, 0.22);
+      --claim-text: #93C5FD;
+    }
+    body.theme-summer {
+      --bg-main: #1C1308;
+      --bg-gradient: radial-gradient(circle at top right, #3B240B 0%, #1C1308 58%, #110B04 100%);
+      --surface-1: rgba(45, 29, 12, 0.85);
+      --surface-2: rgba(63, 41, 17, 0.92);
+      --border-soft: rgba(253, 224, 71, 0.2);
+      --text-primary: #FFFBEB;
+      --text-muted: #FBBF24;
+      --text-dim: #C4A47C;
+      --accent: #F59E0B;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: 'Cairo', sans-serif;
+      background: var(--bg-main); background-image: var(--bg-gradient);
+      color: var(--text-primary); min-height: 100vh;
+    }
+    .app { max-width: 540px; margin: 0 auto; padding: 14px 14px 140px; }
+    .box {
+      background: var(--surface-1); border: 1px solid var(--border-soft);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    .btn, select, input {
+      font-family: inherit; border-radius: 10px; border: 1px solid var(--border-soft);
+      background: var(--surface-2); color: var(--text-primary); padding: 8px 11px; font-size: 13px;
+    }
+    .btn { cursor: pointer; font-weight: 700; }
+    .btn-main { background: var(--accent); color: #05111F; border: none; font-weight: 800; }
+    .btn-del { background: rgba(248,113,113,0.15); color: #F87171; }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; display: inline-block; }
+    .b-paid { background: var(--paid-bg); color: var(--paid-text); }
+    .b-due { background: var(--due-bg); color: var(--due-text); }
+    .b-claim { background: var(--claim-bg); color: var(--claim-text); }
+    .bar { height: 8px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .bar > div { height: 100%; background: linear-gradient(90deg, var(--accent), #34D399); }
+    .m-box { text-align: center; padding: 7px 4px; border-radius: 9px; font-size: 11px; font-weight: 700; cursor: pointer; border: 1px solid var(--border-soft); background: var(--surface-2); }
+    .m-box.paid { background: var(--paid-bg); color: var(--paid-text); }
+    .m-box.claim { background: var(--claim-bg); color: var(--claim-text); }
+    .fab {
+      position: fixed; bottom: 74px; left: 16px; z-index: 20;
+      padding: 11px 16px; border-radius: 999px; font-weight: 800;
+      background: var(--accent); color: #05111F; border: none; cursor: pointer;
+    }
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 64px;
+      background: #07101D; border-top: 1px solid var(--border-soft);
+      display: grid; grid-template-columns: repeat(4, 1fr); z-index: 30;
+    }
+    body.theme-summer .nav { background: #191006; }
+    .nav button { background: none; border: none; color: var(--text-dim); font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .nav button.active { color: var(--accent); }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: flex-end; z-index: 50; }
+    .modal.open { display: flex; }
+    .sheet { width: 100%; max-width: 540px; margin: 0 auto; background: #0C1C30; border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 16px; border: 1px solid var(--border-soft); }
+    body.theme-summer .sheet { background: #241608; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; margin-bottom: 4px; color: var(--text-muted); }
+    .field input { width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="box">
+      <div class="row" style="margin-bottom:10px;">
+        <div>
+          <strong id="appTitle" style="font-size:19px;">فلوسي</strong>
+          <div id="seasonLabel" style="font-size:11px;color:var(--text-muted);">ثيم الشتاء النشط ❄️</div>
+        </div>
+        <div class="row">
+          <button class="btn" id="btnName">مصاريفي</button>
+          <button class="btn" id="btnSeason">صيف ☀️</button>
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px;"><button class="btn" id="btnExp">نسخة احتياطية</button><button class="btn" id="btnImp">استعادة</button><input type="file" id="fileImp" accept=".json" style="display:none;"></div><div class="grid-2">
+        <select id="selMonth"></select>
+        <select id="selCurrency">
+          <option value="IQD">دينار عراقي (د.ع)</option>
+          <option value="USD">دولار أمريكي ($)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="box" style="text-align:center;margin:0;">
+        <div style="font-size:11px;color:var(--text-dim);">مطلوب الشهر</div>
+        <div id="sumTotal" style="font-weight:800;font-size:14px;margin-top:4px;">0</div>
+      </div>
+      <div class="box" style="text-align:center;margin:0;">
+        <div style="font-size:11px;color:var(--text-dim);">المدفوع</div>
+        <div id="sumPaid" style="font-weight:800;font-size:14px;color:#34D399;margin-top:4px;">0</div>
+      </div>
+      <div class="box" style="text-align:center;margin:0;">
+        <div style="font-size:11px;color:var(--text-dim);">المتبقي</div>
+        <div id="sumRem" style="font-weight:800;font-size:14px;color:#FBBF24;margin-top:4px;">0</div>
+      </div>
+    </div>
+
+    <div id="view" style="margin-top:12px;"></div>
+  </div>
+
+  <button class="fab" id="fabBtn">＋ إضافة</button>
+
+  <div class="nav">
+    <button class="active" data-tab="home">❄️ الرئيسية</button>
+    <button data-tab="jam">🤝 الجمعيات</button>
+    <button data-tab="inst">💳 الأقساط</button>
+    <button data-tab="bills">⚡ الفواتير</button>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="sheet">
+      <div class="row" style="margin-bottom:12px;">
+        <strong id="modalTitle">إضافة</strong>
+        <button class="btn" id="closeModal">✕</button>
+      </div>
+      <form id="form"></form>
+    </div>
+  </div>
+  <script>
+    const KEY = 'fulusi_app_db_v1';
+    const MONTHS = ['2026-01','2026-02','2026-03','2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10','2026-11','2026-12'];
+    const MNAMES = {'2026-01':'كانون الثاني (1)','2026-02':'شباط (2)','2026-03':'آذار (3)','2026-04':'نيسان (4)','2026-05':'أيار (5)','2026-06':'حزيران (6)','2026-07':'تموز (7)','2026-08':'آب (8)','2026-09':'أيلول (9)','2026-10':'تشرين الأول (10)','2026-11':'تشرين الثاني (11)','2026-12':'كانون الأول (12)'};
+
+    const initDB = () => ({
+      name: 'فلوسي', season: 'winter', month: '2026-12', cur: 'IQD', tab: 'home',
+      jam: [{ id: 'j1', name: 'جمعية الأصدقاء', amt: 250000, months: 8, claim: 3, paid: [1, 2] }],
+      inst: [{ id: 'i1', title: 'موبايل أندرويد', total: 600000, paid: 200000, monthly: 100000, day: 10, lastMonth: '2026-11' }],
+      bills: [
+        { id: 'b1', name: 'أبو المولدة', amt: 45000, day: 5, paidMap: { '2026-12': false } },
+        { id: 'b2', name: 'الإنترنت', amt: 35000, day: 7, paidMap: { '2026-12': true } },
+        { id: 'b3', name: 'الكهرباء', amt: 25000, day: 15, paidMap: { '2026-12': false } },
+        { id: 'b4', name: 'الماء', amt: 10000, day: 20, paidMap: { '2026-12': false } }
+      ]
+    });
+
+    let db = (() => { try { return { ...initDB(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return initDB(); } })();
+    const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+    const money = n => db.cur === 'USD' ? '$' + (Number(n)||0).toLocaleString('en-US') : Math.round(Number(n)||0).toLocaleString('en-US') + ' د.ع';
+    const mNum = () => parseInt(db.month.split('-')[1], 10);
+
+    function calcSummary() {
+      let total = 0, paid = 0;
+      db.bills.forEach(b => { const a = Number(b.amt)||0; total += a; if (b.paidMap?.[db.month]) paid += a; });
+      db.inst.forEach(i => { const rem = Math.max(0, (Number(i.total)||0) - (Number(i.paid)||0)); if (rem > 0) { const m = Math.min(Number(i.monthly)||rem, rem); total += m; if (i.lastMonth === db.month) paid += m; } });
+      db.jam.forEach(j => { const a = Number(j.amt)||0; const cyc = ((mNum() - 1) % (Number(j.months)||1)) + 1; total += a; if (j.paid?.includes(cyc)) paid += a; });
+      return { total, paid, rem: Math.max(0, total - paid) };
+    }
+    function renderTop() {
+      const summer = db.season === 'summer';
+      document.body.classList.toggle('theme-summer', summer);
+      document.getElementById('appTitle').textContent = db.name;
+      document.getElementById('seasonLabel').textContent = summer ? 'ثيم الصيف النشط ☀️' : 'ثيم الشتاء النشط ❄️';
+      document.getElementById('btnName').textContent = db.name === 'فلوسي' ? 'مصاريفي' : 'فلوسي';
+      document.getElementById('btnSeason').textContent = summer ? 'شتاء ❄️' : 'صيف ☀️';
+      document.getElementById('selMonth').innerHTML = MONTHS.map(m => `<option value="${m}" ${m===db.month?'selected':''}>${MNAMES[m]}</option>`).join('');
+      document.getElementById('selCurrency').value = db.cur;
+      const s = calcSummary();
+      document.getElementById('sumTotal').textContent = money(s.total);
+      document.getElementById('sumPaid').textContent = money(s.paid);
+      document.getElementById('sumRem').textContent = money(s.rem);
+      document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === db.tab));
+    }
+
+    function renderView() {
+      renderTop();
+      const v = document.getElementById('view');
+      const cyc = ((mNum() - 1) % 12) + 1;
+      if (db.tab === 'home') {
+        const d=new Date().getDate(); const soon=db.bills.filter(b=>!b.paidMap?.[db.month]&&Math.abs((Number(b.day)||1)-d)<=3); const box=`<div class="box" style="border-color:var(--accent);"><strong>🔔 تنبيه مواعيد قريبة (${soon.length})</strong><div style="margin-top:6px;font-size:12px;">${soon.length?soon.map(b=>`• ${b.name} (يوم ${b.day})`).join("<br>"):"لا توجد فواتير ضمن 3 أيام من اليوم"}</div></div>`;
+        const unpaid = db.bills.filter(b => !b.paidMap?.[db.month]);
+        v.innerHTML = box + `<div class="box"><strong>⚡ فواتير غير مدفوعة (${unpaid.length})</strong>` + (unpaid.length ? unpaid.map(b => `<div class="row" style="margin-top:10px;"><div><div>${b.name}</div><small style="color:var(--text-dim);">يوم ${b.day} • ${money(b.amt)}</small></div><button class="btn btn-main" data-paybill="${b.id}">دفع</button></div>`).join('') : `<div style="margin-top:8px;color:var(--text-dim);">كل الفواتير مدفوعة لهذا الشهر ✓</div>`) + `</div>`;
+      } else if (db.tab === 'jam') {
+        v.innerHTML = db.jam.length ? db.jam.map(j => {
+          const arr = Array.from({ length: Number(j.months)||1 }, (_, k) => k + 1);
+          return `<div class="box"><div class="row"><div><strong>${j.name}</strong><div style="font-size:12px;color:var(--text-dim);">شهرياً: ${money(j.amt)} • استلامك: شهر ${j.claim}</div></div><button class="btn btn-del" data-deljam="${j.id}">حذف</button></div><div class="grid-4">${arr.map(m => { const isP = j.paid?.includes(m); const isC = Number(j.claim)===m; return `<div class="m-box ${isC?'claim':(isP?'paid':'')}" data-jamtoggle="${j.id}:${m}">شهر ${m}<div>${isC?'استلامي ⭐':(isP?'مدفوع ✓':'مطلوب')}</div></div>`; }).join('')}</div></div>`;
+        }).join('') : `<div class="box" style="text-align:center;">لا توجد جمعيات بعد</div>`;
+      } else if (db.tab === 'inst') {
+        v.innerHTML = db.inst.length ? db.inst.map(i => {
+          const rem = Math.max(0, Number(i.total) - Number(i.paid));
+          const pct = Number(i.total) ? Math.min(100, Math.round((Number(i.paid)/Number(i.total))*100)) : 0;
+          return `<div class="box"><div class="row"><div><strong>${i.title}</strong><div style="font-size:12px;color:var(--text-dim);">قسط: ${money(i.monthly)} • متبقي: ${money(rem)}</div></div><span class="badge b-claim">${pct}%</span></div><div class="bar"><div style="width:${pct}%"></div></div><div class="row" style="margin-top:10px;"><small style="color:var(--text-dim);">مدفوع: ${money(i.paid)} / ${money(i.total)}</small><div class="row">${rem>0?`<button class="btn btn-main" data-payinst="${i.id}">تسديد قسط</button>`:`<span class="badge b-paid">مكتمل</span>`}<button class="btn btn-del" data-delinst="${i.id}">حذف</button></div></div></div>`;
+        }).join('') : `<div class="box" style="text-align:center;">لا توجد أقساط بعد</div>`;
+      } else {
+        v.innerHTML = db.bills.length ? db.bills.map(b => {
+          const p = !!b.paidMap?.[db.month];
+          return `<div class="box"><div class="row"><div><strong>${b.name}</strong><div style="font-size:12px;color:var(--text-dim);">يوم ${b.day} • ${money(b.amt)}</div></div><span class="badge ${p?'b-paid':'b-due'}">${p?'مدفوع ✓':'غير مدفوع'}</span></div><div class="row" style="margin-top:10px;"><button class="btn ${p?'':'btn-main'}" data-paybill="${b.id}">${p?'إلغاء الدفع':'تم الدفع'}</button><button class="btn btn-del" data-delbill="${b.id}">حذف</button></div></div>`;
+        }).join('') : `<div class="box" style="text-align:center;">لا توجد فواتير بعد</div>`;
+      }
+      bindView();
+    }
+    function bindView() {
+      document.querySelectorAll('[data-paybill]').forEach(b => b.onclick = () => {
+        const item = db.bills.find(x => x.id === b.dataset.paybill);
+        item.paidMap = item.paidMap || {};
+        item.paidMap[db.month] = !item.paidMap[db.month];
+        save(); document.getElementById("btnExp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:"application/json"}));a.download="fulusi-backup.json";a.click();};document.getElementById("btnImp").onclick=()=>document.getElementById("fileImp").click();document.getElementById("fileImp").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{db={...initDB(),...JSON.parse(r.result)};save();renderView();}catch{}};r.readAsText(f);};
+    renderView();
+      });
+      document.querySelectorAll('[data-delbill]').forEach(b => b.onclick = () => { db.bills = db.bills.filter(x => x.id !== b.dataset.delbill); save(); renderView(); });
+      document.querySelectorAll('[data-payinst]').forEach(b => b.onclick = () => {
+        const item = db.inst.find(x => x.id === b.dataset.payinst);
+        const rem = Math.max(0, Number(item.total) - Number(item.paid));
+        item.paid = Number(item.paid) + Math.min(Number(item.monthly)||rem, rem);
+        item.lastMonth = db.month; save(); renderView();
+      });
+      document.querySelectorAll('[data-delinst]').forEach(b => b.onclick = () => { db.inst = db.inst.filter(x => x.id !== b.dataset.delinst); save(); renderView(); });
+      document.querySelectorAll('[data-jamtoggle]').forEach(el => el.onclick = () => {
+        const [id, m] = el.dataset.jamtoggle.split(':'); const num = Number(m);
+        const item = db.jam.find(x => x.id === id); item.paid = item.paid || [];
+        item.paid = item.paid.includes(num) ? item.paid.filter(x => x !== num) : [...item.paid, num];
+        save(); renderView();
+      });
+      document.querySelectorAll('[data-deljam]').forEach(b => b.onclick = () => { db.jam = db.jam.filter(x => x.id !== b.dataset.deljam); save(); renderView(); });
+    }
+
+    const modal = document.getElementById('modal'), form = document.getElementById('form');
+    document.getElementById('closeModal').onclick = () => modal.classList.remove('open');
+    document.getElementById('fabBtn').onclick = () => {
+      const mode = db.tab === 'home' ? 'bills' : db.tab; form.dataset.mode = mode;
+      document.getElementById('modalTitle').textContent = mode === 'jam' ? 'إضافة جمعية' : mode === 'inst' ? 'إضافة قسط' : 'إضافة فاتورة';
+      form.innerHTML = mode === 'jam'
+        ? `<div class="field"><label>اسم الجمعية</label><input name="name" required></div><div class="grid-2"><div class="field"><label>المبلغ الشهري</label><input type="number" name="amt" required></div><div class="field"><label>عدد الأشهر</label><input type="number" name="months" value="10" required></div></div><div class="field"><label>شهر استلامك</label><input type="number" name="claim" value="1" required></div><button class="btn btn-main" style="width:100%;" type="submit">حفظ</button>`
+        : mode === 'inst'
+        ? `<div class="field"><label>اسم الغرض أو الدين</label><input name="title" required></div><div class="grid-2"><div class="field"><label>المبلغ الكلي</label><input type="number" name="total" required></div><div class="field"><label>المدفوع مسبقاً</label><input type="number" name="paid" value="0" required></div></div><div class="grid-2"><div class="field"><label>القسط الشهري</label><input type="number" name="monthly" required></div><div class="field"><label>يوم الاستحقاق</label><input type="number" name="day" value="10"></div></div><button class="btn btn-main" style="width:100%;" type="submit">حفظ</button>`
+        : `<div class="field"><label>اسم الفاتورة (مولدة، نت، كهرباء، ماء...)</label><input name="name" required></div><div class="grid-2"><div class="field"><label>المبلغ</label><input type="number" name="amt" required></div><div class="field"><label>يوم الدفع</label><input type="number" name="day" value="5"></div></div><button class="btn btn-main" style="width:100%;" type="submit">حفظ</button>`;
+      modal.classList.add('open');
+    };
+
+    form.onsubmit = e => {
+      e.preventDefault(); const fd = new FormData(form), m = form.dataset.mode;
+      if (m === 'jam') { db.jam.push({ id: 'j'+Date.now(), name: fd.get('name'), amt: Number(fd.get('amt'))||0, months: Number(fd.get('months'))||1, claim: Number(fd.get('claim'))||1, paid: [] }); db.tab = 'jam'; }
+      else if (m === 'inst') { db.inst.push({ id: 'i'+Date.now(), title: fd.get('title'), total: Number(fd.get('total'))||0, paid: Number(fd.get('paid'))||0, monthly: Number(fd.get('monthly'))||0, day: Number(fd.get('day'))||1, lastMonth: null }); db.tab = 'inst'; }
+      else { db.bills.push({ id: 'b'+Date.now(), name: fd.get('name'), amt: Number(fd.get('amt'))||0, day: Number(fd.get('day'))||1, paidMap: {} }); db.tab = 'bills'; }
+      save(); modal.classList.remove('open'); form.reset(); renderView();
+    };
+
+    document.querySelectorAll('.nav button').forEach(b => b.onclick = () => { db.tab = b.dataset.tab; save(); renderView(); });
+    document.getElementById('selMonth').onchange = e => { db.month = e.target.value; save(); renderView(); };
+    document.getElementById('selCurrency').onchange = e => { db.cur = e.target.value; save(); renderView(); };
+    document.getElementById('btnName').onclick = () => { db.name = db.name === 'فلوسي' ? 'مصاريفي' : 'فلوسي'; save(); renderView(); };
+    document.getElementById('btnSeason').onclick = () => { db.season = db.season === 'winter' ? 'summer' : 'winter'; save(); renderView(); };
+
+    renderView();
+  </script>
+</body>
+</html>
