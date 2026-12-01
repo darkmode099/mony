@@ -33,7 +33,13 @@ jobs:
           chmod +x gradlew
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug --console=plain 2>&1 | tee build.log || {
+            echo "=== EXACT ERROR LINES ==="
+            grep -E "FAILURE:|Execution failed|> Task :.* FAILED|error:|Exception:|AAPT" build.log | tail -n 30
+            exit 1
+          }
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
